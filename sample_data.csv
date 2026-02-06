@@ -1,0 +1,11 @@
+district_name,total_funds_2023,student_count,income_index,literacy_pct
+North District,450000,12000,0.72,78
+South District,280000,15000,0.45,52
+East District,520000,8000,0.88,85
+West District,120000,22000,0.32,41
+Central District,380000,9500,0.61,65
+Rural North,95000,18000,0.28,38
+Urban South,620000,6000,0.92,88
+Coastal East,210000,14000,0.55,58
+Hill West,175000,11000,0.41,48
+Valley Central,310000,13000,0.68,72
