@@ -46,190 +46,223 @@ st.markdown("""
 
 
 def render_sample_dashboard():
-    """Screen 0: Sample Dashboard - Demo data showing disaster patterns in India."""
+    """Home Page: Interactive Disaster Map - Shows which regions in India face disasters."""
     from app import demo_data
+    import plotly.express as px
+    import json
+    import requests
     
-    # Header
-    st.title("🌏 Disaster Management in India")
-    st.markdown("### Sample Analysis Dashboard")
+    # Header with clear labeling
+    st.title("� Disaster Management Helper")
+    st.markdown("### 🗺️ Which parts of India face the most disasters?")
     
-    # Demo badge
-    st.info("**📊 DEMO DATA** - This dashboard uses sample data to demonstrate disaster patterns in India. Upload your own dataset below to perform real analysis.")
+    # DEMO badge - very prominent
+    st.info("📊 **DEMO DATA** - This map uses sample data to show you how the system works. Upload real data to analyze your own regions!")
     
     st.markdown("---")
     
+    # Risk filter in sidebar
+    st.sidebar.header("🔍 Filter Map")
+    risk_filter = st.sidebar.radio(
+        "Show regions with:",
+        ["All Risk Levels", "🔴 High Risk Only", "🟡 Medium Risk Only", "🟢 Low Risk Only"],
+        help="Choose which regions to show on the map"
+    )
+    
+    # Load disaster data
+    state_data = demo_data.get_state_disaster_map_data()
+    
+    # Apply filter
+    if risk_filter == "🔴 High Risk Only":
+        state_data = state_data[state_data['Risk_Level'] == 'High']
+    elif risk_filter == "🟡 Medium Risk Only":
+        state_data = state_data[state_data['Risk_Level'] == 'Medium']
+    elif risk_filter == "🟢 Low Risk Only":
+        state_data = state_data[state_data['Risk_Level'] == 'Low']
+    
+    # Show filter summary
+    st.markdown(f"**Showing {len(state_data)} states** out of 29 total Indian states")
+    
     # Overview metrics
+    st.markdown("### 📊 Quick Facts")
     overview = demo_data.get_sample_overview()
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric("Annual Disasters", f"{overview['total_disasters_annual']:,}")
+        st.metric("Disasters per Year", f"{overview['total_disasters_annual']:,}", help="Total disasters across India annually")
     with col2:
-        st.metric("Peak Month", overview['peak_month'])
+        st.metric("Worst Month", overview['peak_month'], help="Month with most disasters")
     with col3:
-        st.metric("Most Affected", overview['most_affected_state'])
+        st.metric("Most Affected State", overview['most_affected_state'], help="State facing most disasters")
     with col4:
-        st.metric("People Affected", f"{overview['people_affected_millions']}M")
+        st.metric("People Affected", f"{overview['people_affected_millions']}M", help="Millions of people impacted annually")
     
     st.markdown("---")
     
-    # Interactive India Map: Disaster Frequency by State
-    st.subheader("🗺️ Disaster-Prone Regions in India")
-    
-    # Load state disaster data
-    state_data = demo_data.get_state_disaster_map_data()
-    
-    # Add approximate latitude/longitude for each state capital
-    state_coords = {
-        'Bihar': (25.5941, 85.1376),
-        'Odisha': (20.9517, 85.0985),
-        'Assam': (26.2006, 92.9376),
-        'Uttar Pradesh': (26.8467, 80.9462),
-        'West Bengal': (22.9868, 87.8550),
-        'Maharashtra': (19.7515, 75.7139),
-        'Kerala': (10.8505, 76.2711),
-        'Gujarat': (22.2587, 71.1924),
-        'Andhra Pradesh': (15.9129, 79.7400),
-        'Tamil Nadu': (11.1271, 78.6569),
-        'Madhya Pradesh': (22.9734, 78.6569),
-        'Jharkhand': (23.6102, 85.2799),
-        'Chhattisgarh': (21.2787, 81.8661),
-        'Rajasthan': (27.0238, 74.2179),
-        'Karnataka': (15.3173, 75.7139),
-        'Punjab': (31.1471, 75.3412),
-        'Haryana': (29.0588, 76.0856),
-        'Uttarakhand': (30.0668, 79.0193),
-        'Himachal Pradesh': (31.1048, 77.1734),
-        'Jammu and Kashmir': (33.7782, 76.5762),
-        'Telangana': (18.1124, 79.0193),
-        'Goa': (15.2993, 74.1240),
-        'Tripura': (23.9408, 91.9882),
-        'Meghalaya': (25.4670, 91.3662),
-        'Manipur': (24.6637, 93.9063),
-        'Mizoram': (23.1645, 92.9376),
-        'Nagaland': (26.1584, 94.5624),
-        'Arunachal Pradesh': (28.2180, 94.7278),
-        'Sikkim': (27.5330, 88.5122)
-    }
-    
-    # Add coordinates to dataframe
-    state_data['Latitude'] = state_data['State'].map(lambda x: state_coords.get(x, (0, 0))[0])
-    state_data['Longitude'] = state_data['State'].map(lambda x: state_coords.get(x, (0, 0))[1])
-    
-    # Create color mapping based on risk level
-    color_map = {'High': '#DC143C', 'Medium': '#FF8C00', 'Low': '#90EE90'}
-    state_data['Color'] = state_data['Risk_Level'].map(color_map)
+    # Interactive Map Section
+    st.subheader("🗺️ Interactive Disaster Map of India")
     
     try:
-        import plotly.graph_objects as go
+        # Load India GeoJSON from public URL
+        geojson_url = "https://gist.githubusercontent.com/jbrobst/56c13bbbf9d97d187fea01ca62ea5112/raw/e388c4cae20aa53cb5090210a42ebb9b765c0a36/india_states.geojson"
         
-        # Create scatter map with sized circles
-        fig = go.Figure()
+        with st.spinner("Loading India map..."):
+            response = requests.get(geojson_url, timeout=10)
+            response.raise_for_status()
+            india_geojson = response.json()
         
-        for risk_level in ['High', 'Medium', 'Low']:
-            df_risk = state_data[state_data['Risk_Level'] == risk_level]
-            
-            fig.add_trace(go.Scattergeo(
-                lon=df_risk['Longitude'],
-                lat=df_risk['Latitude'],
-                text=df_risk['State'],
-                mode='markers+text',
-                name=f'{risk_level} Risk',
-                marker=dict(
-                    size=df_risk['Disaster_Count'] / 2,  # Scale bubble size
-                    color=color_map[risk_level],
-                    line=dict(width=1, color='white'),
-                    sizemode='diameter'
-                ),
-                textfont=dict(size=8, color='black'),
-                textposition='top center',
-                hovertemplate='<b>%{text}</b><br>' +
-                             'Disasters: %{customdata[0]}<br>' +
-                             'Risk: %{customdata[1]}<extra></extra>',
-                customdata=df_risk[['Disaster_Count', 'Risk_Level']].values
-            ))
+        # Create choropleth map
+        fig = px.choropleth(
+            state_data,
+            geojson=india_geojson,
+            locations='State',
+            featureidkey='properties.ST_NM',
+            color='Disaster_Count',
+            color_continuous_scale=[
+                [0, '#90EE90'],       # Light green (low risk)
+                [0.44, '#90EE90'],    # Green
+                [0.45, '#FFD700'],    # Yellow (medium risk)
+                [0.72, '#FFD700'],    # Yellow
+                [0.73, '#FF6347'],    # Tomato red (high risk)
+                [1, '#DC143C']        # Deep red
+            ],
+            hover_name='State',
+            hover_data={
+                'State': False,
+                'Disaster_Count': ':,d',
+                'Risk_Level': True
+            },
+            labels={
+                'Disaster_Count': 'Disasters/Year',
+                'Risk_Level': 'Risk Level'
+            }
+        )
         
-        # Update layout for India view
+        # Update layout for clean visualization
         fig.update_geos(
-            scope='asia',
-            center=dict(lat=23, lon=78),
-            projection_scale=4.5,
-            showland=True,
-            landcolor='rgb(243, 243, 243)',
-            coastlinecolor='rgb(204, 204, 204)',
-            showlakes=True,
-            lakecolor='rgb(173, 216, 230)',
-            showcountries=True,
-            countrycolor='rgb(204, 204, 204)',
-            countrywidth=0.5
+            fitbounds='locations',
+            visible=False
         )
         
         fig.update_layout(
-            height=600,
             margin=dict(l=0, r=0, t=30, b=0),
-            showlegend=True,
-            legend=dict(
-                yanchor="top",
-                y=0.99,
-                xanchor="right",
-                x=0.99,
-                bgcolor='rgba(255,255,255,0.8)'
-            ),
-            title=dict(
-                text='Hover over circles to see disaster data | Larger circles = More disasters',
-                font=dict(size=12, color='gray'),
-                x=0.5,
-                xanchor='center'
-            ),
-            paper_bgcolor='rgba(0,0,0,0)'
+            height=550,
+            coloraxis_colorbar=dict(
+                title="Disasters<br>per Year",
+                thicknessmode="pixels",
+                thickness=15,
+                lenmode="pixels",
+                len=350,
+                yanchor="middle",
+                y=0.5,
+                tickmode='linear',
+                tick0=10,
+                dtick=10
+            )
         )
         
         # Display map
         st.plotly_chart(fig, use_container_width=True)
         
-        # Color legend explanation  
+        # Color legend with emojis
+        st.markdown("**🎨 Color Guide:**")
         col1, col2, col3 = st.columns(3)
         with col1:
-            st.markdown("🔴 **High Risk:** ≥50 disasters/year")
+            st.markdown("🔴 **High Risk** - 50+ disasters/year")
         with col2:
-            st.markdown("🟠 **Medium Risk:** 30-49 disasters/year")
+            st.markdown("� **Medium Risk** - 30-49 disasters/year")
         with col3:
-            st.markdown("🟢 **Low Risk:** <30 disasters/year")
+            st.markdown("🟢 **Low Risk** -Under 30 disasters/year")
         
-    except Exception as e:
-        st.error(f"Error loading map: {e}")
-        st.info("Showing top affected states as fallback:")
-        states_bar_data = demo_data.get_most_affected_states()
-        st.bar_chart(states_bar_data.set_index('State'))
+    except requests.exceptions.RequestException as e:
+        st.error("Could not load map from internet. Showing summary instead.")
+        st.info("Make sure you're connected to the internet to see the interactive map!")
+        
+        # Fallback: Show bar chart
+        top_states = demo_data.get_most_affected_states()
+        st.bar_chart(top_states.set_index('State'))
     
-    # Insight
-    insights = demo_data.get_disaster_insights()
-    st.markdown(f"**💡 Insight:** {insights['map_visualization']}")
+    except Exception as e:
+        st.error(f"Map error: {e}")
+        # Fallback to bar chart
+        top_states = demo_data.get_most_affected_states()
+        st.bar_chart(top_states.set_index('State'))
     
     st.markdown("---")
     
-    # Precautions Section
-    st.subheader("🛡️ Disaster Preparedness Measures")
-    st.markdown("**Essential steps for disaster risk reduction and community resilience:**")
-    st.markdown("")
+    # Educational content - child-friendly
+    st.markdown("### 🤔 Why do some regions have more disasters?")
+    
+    col1, col2 = st.columns([2, 1])
+    
+    with col1:
+        st.markdown("""
+        Some parts of India naturally face more challenges because of:
+        
+        **🌊 Rivers & Floods**  
+        States near big rivers like Ganga and Brahmaputra (Bihar, Assam, Uttar Pradesh) get heavy floods during monsoon season.
+        
+        **🌀 Coastal Areas & Cyclones**  
+        Coastal states like Odisha, West Bengal, Andhra Pradesh face cyclones and storm surges from the Bay of Bengal and Arabian Sea.
+        
+        **⛰️ Mountains & Landslides**  
+        Hilly states like Uttarakhand and Himachal Pradesh face landslides when there's heavy rain or earthquakes.
+        
+        **☀️ Drought-Prone Regions**  
+        Some states face long dry periods without rain, making it hard to grow food.
+        """)
+    
+    with col2:
+        st.info("""
+        **💡 Why This Matters**
+        
+        By knowing which regions face the most challenges, we can:
+        
+        ✅ Prepare communities BEFORE disasters strike
+        
+        ✅ Send help where it's needed MOST
+        
+        ✅ Make sure everyone gets FAIR support
+        
+        ✅ Save more lives!
+        """)
+    
+    st.markdown("---")
+    
+    # Disaster Preparedness Section
+    st.subheader("🛡️ How Can We Prepare?")
+    st.markdown("**These steps help communities stay safe during disasters:**")
     
     precautions = demo_data.get_precautions_list()
-    for precaution in precautions:
-        st.markdown(f"- {precaution}")
+    
+    # Display in two columns for better readability
+    col1, col2 = st.columns(2)
+    mid_point = len(precautions) // 2
+    
+    with col1:
+        for precaution in precautions[:mid_point]:
+            st.markdown(f"- {precaution}")
+    
+    with col2:
+        for precaution in precautions[mid_point:]:
+            st.markdown(f"- {precaution}")
     
     st.markdown("---")
     
-    # Overall insight
-    st.info(f"📌 **Key Takeaway:** {insights['overall']}")
+    # Key takeaway in child-friendly language
+    st.success("""
+    **🌟 Remember:** Disasters can happen anywhere, but when we prepare together and help each other fairly, 
+    we can protect more families and build stronger communities!
+    """)
     
     st.markdown("---")
     
-    # Call to action
-    st.markdown("### 🚀 Analyze Your Own Data")
-    st.markdown("Upload your disaster or aid allocation datasets to run fairness analysis and identify left-out regions.")
+    # Call to action - navigate to aid analysis
+    st.markdown("### 🚀 Want to Check if Aid is Being Shared Fairly?")
+    st.markdown("Upload your own data to see if regions are getting help based on their actual needs, or try our demo analysis!")
     
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        if st.button("📤 Upload Your Dataset", type="primary", use_container_width=True):
+        if st.button("� Try Fairness Analysis", type="primary", use_container_width=True):
             st.session_state["step"] = "upload"
             st.rerun()
 
@@ -421,89 +454,454 @@ def run_analysis():
 
 
 def render_dashboard():
-    """Screen 3: Bias & Fairness Dashboard."""
+    """Aid Fairness Dashboard - Shows if aid is being shared fairly."""
+    from src.fairness import get_fairness_emoji, get_fairness_simple_text
+    
     report = run_analysis()
     if not report:
         st.warning("Run analysis first (confirm column mapping).")
         return
     
-    st.title("Fairness Dashboard")
+    st.title("📊 Aid Fairness Dashboard")
+    st.markdown("### Is aid being shared fairly based on need?")
     
-    # Overall metrics
+    # Child-friendly explanation
+    st.info("""
+    **💡 What is "Fair Aid"?**
+    
+    Fair aid means every region gets help based on how much they NEED it, not just divided equally. 
+    Regions with more challenges (higher poverty, lower education) should get more support.
+    """)
+    
+    st.markdown("---")
+    
+    # Overall metrics - simplified
+    st.markdown("### 📈 Overall Summary")
     c1, c2, c3, c4 = st.columns(4)
+    
     with c1:
-        st.metric("Total Budget", f"{report.total_budget:,.0f}")
+        st.metric("Total Aid Budget", f"₹{report.total_budget:,.0f}", help="Total aid money available")
+    
     with c2:
         band = get_fairness_band(report.overall_fairness)
-        st.metric("Overall Fairness", f"{report.overall_fairness:.1f} ({band})")
+        emoji = get_fairness_emoji(report.overall_fairness)
+        simple_text = get_fairness_simple_text(report.overall_fairness)
+        st.metric(
+            "Overall Fairness", 
+            f"{emoji} {simple_text}", 
+            f"{report.overall_fairness:.0f}/100",
+            help="How fairly aid is distributed (100 = perfect)"
+        )
+    
     with c3:
-        st.metric("Regions", len(report.region_results))
+        st.metric("Total Regions", len(report.region_results), help="Number of regions analyzed")
+    
     with c4:
-        st.metric("Left-Out Regions", len(report.left_out_regions))
+        left_out_count = len(report.left_out_regions)
+        st.metric(
+            "Needs Urgent Help", 
+            left_out_count, 
+            help="Regions with high need but low aid"
+        )
     
-    # Fairness score distribution
-    scores = [r.fairness_score for r in report.region_results]
-    st.bar_chart(pd.Series(scores, index=[r.region_name for r in report.region_results]))
+    st.markdown("---")
     
-    # Table
+    # Fairness explanation based on score
+    if report.overall_fairness >= 70:
+        st.success("""
+        ✅ **Good News!** Aid is being shared pretty fairly. Most regions are getting help based on their needs.
+        """)
+    elif report.overall_fairness >= 40:
+        st.warning("""
+        ⚠️ **Needs Improvement.** Some regions are getting too much aid while others need more. 
+        Check the reallocation page to see how to make it fairer.
+        """)
+    else:
+        st.error("""
+        ❌ **Not Fair.** Aid distribution has big problems. Some regions desperately need more help 
+        while others are over-supported. Urgent reallocation is recommended.
+        """)
+    
+    st.markdown("---")
+    
+    # Visual: Fairness Score Distribution
+    st.subheader("🎨 Fairness by Region")
+    st.markdown("**Higher bars = Fairer aid. Lower bars = Needs attention.**")
+    
+    # Create better visualization with colors
+    fairness_df = pd.DataFrame({
+        'Region': [r.region_name for r in report.region_results],
+        'Fairness Score': [r.fairness_score for r in report.region_results]
+    })
+    
+    st.bar_chart(fairness_df.set_index('Region'))
+    
+    # Color legend
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.markdown("✅ **Fair (70-100)** - Getting right amount")
+    with col2:
+        st.markdown("⚠️ **Needs Help (40-69)** - Could be better")
+    with col3:
+        st.markdown("❌ **Unfair (0-39)** - Serious problem")
+    
+    st.markdown("---")
+    
+    # Detailed table with child-friendly labels
+    st.subheader("📋 Detailed Region Report")
+    st.markdown("**Check how fair aid is for each region:**")
+    
     df_dash = pd.DataFrame([
         {
             "Region": r.region_name,
-            "Population": f"{r.population:,.0f}",
-            "Aid": f"{r.aid:,.0f}",
-            "Aid/Student": f"{r.aid_per_student:.2f}",
-            "Need": f"{r.education_need:.2f}",
-            "Fairness": f"{r.fairness_score:.1f}",
-            "Band": get_fairness_band(r.fairness_score),
-            "Left-Out": "⚠️" if r.is_left_out else "",
+            "People": f"{r.population:,.0f}",
+            "Aid Received": f"₹{r.aid:,.0f}",
+            "Help per Person": f"₹{r.aid_per_student:.2f}",
+            "Need Level": f"{r.education_need:.0%}",
+            "Fairness": f"{r.fairness_score:.0f}/100",
+            "Status": get_fairness_emoji(r.fairness_score),
+            "Urgent?": "⚠️ YES" if r.is_left_out else "✓ No",
         }
         for r in report.region_results
     ])
+    
     st.dataframe(df_dash, use_container_width=True, hide_index=True)
+    
+    # Explanation of table columns
+    with st.expander("ℹ️ What do these columns mean?"):
+        st.markdown("""
+        - **People**: How many students/people in this region
+        - **Aid Received**: Total money this region got
+        - **Help per Person**: How much aid each person got (₹)
+        - **Need Level**: How much this region needs help (higher = more need)
+        - **Fairness**: Score from 0-100 (100 = perfectly fair)
+        - **Status**: ✅ Fair, ⚠️ Needs work, ❌ Unfair
+        - **Urgent?**: Needs immediate attention due to high need + low aid
+        """)
+    
+    st.markdown("---")
+    
+    # Next steps
+    st.markdown("### 🚀 What's Next?")
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.info("""
+        **📜 Check Left-Out Regions**
+        
+        See which regions need urgent help because they have high needs but are getting very little aid.
+        """)
+    
+    with col2:
+        st.info("""
+        **🔄 Try Reallocation**
+        
+        See how moving aid from over-supported regions to under-supported ones can make things fairer!
+        """)
+
 
 
 def render_left_out():
-    """Screen 4: Left-Out Regions Panel."""
+    """Regions That Need Urgent Help."""
+    from src.fairness import get_fairness_emoji
+    
     report = run_analysis()
-    if not report or not report.left_out_regions:
-        st.info("No left-out regions detected, or run analysis first.")
+    if not report:
+        st.warning("Run analysis first (confirm column mapping).")
         return
     
-    st.title("Left-Out Regions")
-    st.markdown("Regions with high need, low fairness, and uncertain data.")
+    st.title("⚠️ Regions Needing Urgent Help")
+    st.markdown("### These regions have high needs but are getting very little aid")
     
-    for r in report.left_out_regions:
-        with st.expander(f"⚠️ {r.region_name} - Need: {r.education_need:.2f}, Fairness: {r.fairness_score:.1f}"):
-            st.write(f"- Population: {r.population:,.0f}")
-            st.write(f"- Current Aid: {r.aid:,.0f}")
-            st.write(f"- Ideal Aid: {r.ideal_aid:,.0f}" if r.ideal_aid else "-")
-            st.write(f"- Aid Gap: {r.aid_gap:,.0f}" if r.aid_gap else "-")
+    # Explanation
+    st.info("""
+    **💡 What are "Left-Out Regions"?**
+    
+    These are regions that:
+    - Have **high needs** (many challenges like poverty, low literacy)
+    - Are getting **very little aid** compared to what they need
+    - Might have **uncertain data** (making it hard to track their situation)
+    
+    These regions need **immediate attention** to ensure no child is left behind.
+    """)
+    
+    st.markdown("---")
+    
+    if not report.left_out_regions:
+        st.success("""
+        ✅ **Good News!** 
+        
+        No regions are severely left out. All high-need regions are receiving appropriate aid based on their needs.
+        """)
+        return
+    
+    # Show count
+    st.markdown(f"### 🔔 Found {len(report.left_out_regions)} region(s) that need urgent attention")
+    
+    st.markdown("**These regions should be prioritized for additional support:**")
+    
+    st.markdown("")
+    
+    # Display each left-out region as a card
+    for i, r in enumerate(report.left_out_regions, 1):
+        with st.expander(f"🚨 #{i}: {r.region_name} - Fairness: {r.fairness_score:.0f}/100", expanded=i==1):
+            
+            col1, col2 = st.columns([2, 1])
+            
+            with col1:
+                st.markdown("#### 📊 Key Information")
+                st.markdown(f"- **Population**: {r.population:,.0f} people")
+                st.markdown(f"- **Current Aid**: ₹{r.aid:,.0f}")
+                st.markdown(f"- **Aid per Person**: ₹{r.aid_per_student:.2f}")
+                st.markdown(f"- **Need Level**: {r.education_need:.0%} (Very High)")
+                st.markdown(f"- **Fairness Score**: {get_fairness_emoji(r.fairness_score)} {r.fairness_score:.0f}/100")
+                
+                if r.ideal_aid:
+                    st.markdown(f"- **Should Get**: ₹{r.ideal_aid:,.0f}")
+                    if r.aid_gap and r.aid_gap > 0:
+                        st.markdown(f"- **Missing Aid**: ₹{r.aid_gap:,.0f} 🔴")
+            
+            with col2:
+                st.markdown("#### ⚠️ Why Urgent?")
+                reasons = []
+                
+                if r.education_need > 0.7:
+                    reasons.append("🔴 Very high education need")
+                elif r.education_need > 0.6:
+                    reasons.append("🟡 High education need")
+                
+                if r.fairness_score < 30:
+                    reasons.append("🔴 Extremely unfair aid")
+                elif r.fairness_score < 40:
+                    reasons.append("🟡 Very unfair aid")
+                
+                if r.data_confidence < 0.7:
+                    reasons.append("⚠️ Data might be incomplete")
+                
+                for reason in reasons:
+                    st.markdown(f"- {reason}")
+            
+            st.markdown("---")
+            st.markdown("**💡 Recommended Action:** Prioritize this region for additional funding and verify data accuracy.")
+    
+    st.markdown("---")
+    
+    # Summary actions
+    st.markdown("### 🚀 Next Steps")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.info("""
+        **1. Verify Data**
+        
+        Double-check the data for these regions. Sometimes low aid numbers mean data is missing, not that they're truly under-supported.
+        """)
+    
+    with col2:
+        st.info("""
+        **2. Increase Aid**
+        
+        Consider reallocating aid to these regions from over-supported areas. Use the Reallocation tab to see options.
+        """)
+    
+    # Export option
+    st.markdown("---")
+    if st.button("📥 Export Left-Out Regions List", use_container_width=True):
+        left_out_df = pd.DataFrame([
+            {
+                "Region": r.region_name,
+                "Population": r.population,
+                "Current Aid": r.aid,
+                "Need Level": f"{r.education_need:.1%}",
+                "Fairness Score": f"{r.fairness_score:.1f}",
+                "Ideal Aid": r.ideal_aid if r.ideal_aid else "N/A",
+                "Aid Gap": r.aid_gap if r.aid_gap else "N/A"
+            }
+            for r in report.left_out_regions
+        ])
+        
+        csv = left_out_df.to_csv(index=False)
+        st.download_button(
+            label="Download as CSV",
+            data=csv,
+            file_name="left_out_regions.csv",
+            mime="text/csv"
+        )
+
 
 
 def render_reallocation():
-    """Screen 5: Reallocation Suggestions."""
+    """Aid Reallocation - Make aid distribution fairer."""
     report = run_analysis()
     if not report:
         return
     
-    st.title("Reallocation Suggestions")
-    st.markdown("Conservative reallocation: ≤10% surplus, no region loses >5%. Human approval required.")
+    st.title("🔄 Aid Reallocation Helper")
+    st.markdown("### Make aid distribution fairer by balancing support")
     
-    if st.button("Compute Reallocation"):
-        new_report, summary = conservative_reallocation(report)
-        st.session_state["realloc_report"] = new_report
-        st.session_state["realloc_summary"] = summary
+    # Child-friendly explanation
+    st.info("""
+    **🤝 What is Reallocation?**
     
+    Sometimes some regions are getting **more help than they need**, while others are getting **less than they need**.
+    
+    Reallocation means moving some aid from regions with extra to regions that need more. 
+    This makes the system **fairer** for everyone!
+    
+    **Don't worry:** We only move a small amount, and no region loses too much help.
+    """)
+    
+    st.markdown("---")
+    
+    # Compute reallocation button
+    st.markdown("### 🧮 Step 1: Calculate Fair Distribution")
+    st.markdown("Click the button below to see how aid can be redistributed more fairly:")
+    
+    if st.button("🔍 Calculate Reallocation", type="primary", use_container_width=True):
+        with st.spinner("Calculating fair distribution..."):
+            new_report, summary = conservative_reallocation(report)
+            st.session_state["realloc_report"] = new_report
+            st.session_state["realloc_summary"] = summary
+    
+    # Show results if calculated
     if "realloc_summary" in st.session_state:
         s = st.session_state["realloc_summary"]
-        st.success(s.get("message", "Done."))
-        st.json(s)
         nr = st.session_state.get("realloc_report")
-        if nr and nr.before_after:
-            ba = nr.before_after
-            st.metric("Before Fairness", f"{ba['before']:.1f}")
-            st.metric("After Fairness", f"{ba['after']:.1f}")
-            st.metric("Improvement", f"+{ba.get('pct_improvement', 0):.1f}%")
+        
+        st.markdown("---")
+        st.markdown("### 📊 Results")
+        
+        # Summary message
+        if s.get("reallocated_amount", 0) > 0:
+            st.success(f"✅ {s.get('message', 'Reallocation calculated!')}")
+            
+            # Before/After Comparison - BIG and VISUAL
+            st.markdown("### 📈 Before vs After")
+            
+            col1, col2, col3 = st.columns(3)
+            
+            with col1:
+                st.metric(
+                    "Before Fairness",
+                    f"{s['before_fairness']:.0f}/100",
+                    help="Fairness score before reallocation"
+                )
+                if s['before_fairness'] < 40:
+                    st.markdown("❌ **Unfair**")
+                elif s['before_fairness'] < 70:
+                    st.markdown("⚠️ **Needs Work**")
+                else:
+                    st.markdown("✅ **Pretty Fair**")
+            
+            with col2:
+                st.markdown("### ➡️")
+                st.markdown("**Moving Aid**")
+                st.markdown(f"₹{s['reallocated_amount']:,.0f}")
+            
+            with col3:
+                improvement = s.get('improvement', 0)
+                st.metric(
+                    "After Fairness",
+                    f"{s['after_fairness']:.0f}/100",
+                    f"+{improvement:.1f} points",
+                    delta_color="normal",
+                    help="Fairness score after reallocation"
+                )
+                if s['after_fairness'] >= 70:
+                    st.markdown("✅ **Much Better!**")
+                elif s['after_fairness'] >= 40:
+                    st.markdown("⚠️ **Improved**")
+                else:
+                    st.markdown("❌ **Still Needs Work**")
+            
+            st.markdown("---")
+            
+            # Who gives and who receives
+            st.markdown("### 🤝 How Aid is Redistributed")
+            
+            # Donors section
+            if s.get('donors'):
+                st.markdown("#### 💚 States Sharing Extra Help")
+                st.markdown("*These states have more aid than they need, so they can share:*")
+                
+                donor_df = pd.DataFrame(s['donors'])
+                donor_df.columns = ['Region', 'Before (₹)', 'After (₹)', 'Gave Away (₹)']
+                st.dataframe(donor_df, use_container_width=True, hide_index=True)
+                
+                st.caption(f"📤 {len(s['donors'])} state(s) shared their extra aid")
+            
+            st.markdown("")
+            
+            # Recipients section
+            if s.get('recipients'):
+                st.markdown("#### 💙 States Receiving More Help")
+                st.markdown("*These states need more support, so they receive:*")
+                
+                recipient_df = pd.DataFrame(s['recipients'])
+                recipient_df.columns = ['Region', 'Before (₹)', 'After (₹)', 'Received (₹)']
+                st.dataframe(recipient_df, use_container_width=True, hide_index=True)
+                
+                st.caption(f"📥 {len(s['recipients'])} state(s) got more aid based on their needs")
+            
+            st.markdown("---")
+            
+            # Detailed stats in expander
+            with st.expander("📊 See Detailed Statistics"):
+                st.json(s)
+            
+            # Child-friendly summary
+            st.markdown("### 🌟 What This Means")
+            
+            if improvement > 10:
+                st.success("""
+                **Excellent!** By redistributing aid, we made things much fairer! 
+                
+                Now more regions are getting the help they actually need. This means:
+                - ✅ Children in high-need areas get better support
+                - ✅ Resources are used where they matter most
+                - ✅ Everyone has a fairer chance at education
+                """)
+            elif improvement > 0:
+                st.info("""
+                **Good Progress!** Reallocation improved fairness. 
+                
+                While there's still room for improvement, moving aid based on actual need helps ensure 
+                no region is left behind.
+                """)
+            else:
+                st.warning("""
+                **Already Well-Distributed!** Aid is already fairly balanced based on needs.
+                
+                No significant reallocation is needed right now.
+                """)
+            
+            # Important disclaimer
+            st.markdown("---")
+            st.warning("""
+            **⚠️ Important Reminder**
+            
+            This is a **suggestion** based on data. Final decisions should be made by people who know the local context.
+            
+            - Talk to communities about their real needs
+            - Consider factors the data doesn't show
+            - Make decisions together with local leaders
+            
+            **Technology helps, but humans decide.**
+            """)
+            
+        else:
+            st.info("""
+            ℹ️ **No reallocation needed!**
+            
+            Aid is already distributed fairly based on the needs of each region. 
+            All regions are getting appropriate support.
+            """)
+    
+    else:
+        st.markdown("---")
+        st.markdown("*Click the button above to calculate how aid can be redistributed more fairly.*")
+
 
 
 def render_disaster_toggle():

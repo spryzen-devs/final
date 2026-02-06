@@ -1,4 +1,4 @@
-"""Features 6-9: Education Need Score, Fairness Calculation, Fairness Score, Left-Out Detection."""
+"""Improved fairness calculation with simple, beginner-friendly logic."""
 
 import numpy as np
 import pandas as pd
@@ -16,24 +16,82 @@ def compute_education_need(
     poverty_is_income: bool = False,
 ) -> pd.Series:
     """
-    education_need = 0.4 * poverty + 0.4 * dropout + 0.2 * literacy_deficit
-    If poverty_is_income, use 1 - normalized_income (high income = low poverty).
+    Compute education need score (0-1) based on poverty, dropout, and literacy.
+    
+    Higher score = greater need for support.
     """
     w = weights or NEED_WEIGHTS
     poverty = pd.to_numeric(df[poverty_col], errors="coerce").fillna(0.5)
+    
     if poverty_is_income:
+        # Convert income to poverty (higher income = lower poverty)
         p_max = poverty.max()
-        poverty = 1 - (poverty / p_max) if p_max and p_max > 0 else 0.5
+        if p_max and p_max > 0:
+            poverty = 1 - (poverty / p_max)
+        else:
+            poverty = pd.Series([0.5] * len(df))
+    
     dropout = pd.to_numeric(df[dropout_col], errors="coerce").fillna(0.5)
     literacy = pd.to_numeric(df[literacy_col], errors="coerce").fillna(0.5)
     
-    # Normalize literacy to 0-1 if needed
+    # Normalize literacy to 0-1 if given as percentage
     if literacy.max() and literacy.max() > 1:
         literacy = literacy / 100
+    
     literacy_deficit = 1 - literacy
     
-    need = w["poverty"] * poverty + w["dropout"] * dropout + w["literacy_deficit"] * literacy_deficit
+    # Weighted combination
+    need = (
+        w["poverty"] * poverty +
+        w["dropout"] * dropout +
+        w["literacy_deficit"] * literacy_deficit
+    )
+    
     return need.clip(0, 1)
+
+
+def compute_simple_fairness_score(aid_actual: float, aid_expected: float) -> float:
+    """
+    Simple fairness score (0-100) that's easy to understand.
+    
+    100 = Perfect fairness (getting exactly what's needed)
+    <70 = Needs improvement (getting too much or too little)
+    <40 = Critical (severe mismatch)
+    
+    Args:
+        aid_actual: Actual aid received
+        aid_expected: Aid that should be received based on need
+        
+    Returns:
+        Score from 0-100
+    """
+    if aid_expected <= 0:
+        return 50.0  # Neutral if no need
+    
+    ratio = aid_actual / aid_expected
+    
+    # Perfect fairness when ratio = 1.0
+    # Penalty grows as we move away from 1.0
+    if ratio >= 2.0:
+        # Severely over-aided
+        score = 20.0
+    elif ratio >= 1.5:
+        # Over-aided
+        score = 40.0 + (2.0 - ratio) * 60
+    elif ratio >= 1.0:
+        # Slightly over-aided (still pretty fair)
+        score = 80.0 + (1.5 - ratio) * 40
+    elif ratio >= 0.7:
+        # Slightly under-aided
+        score = 50.0 + (ratio - 0.7) * 100
+    elif ratio >= 0.5:
+        # Under-aided
+        score = 30.0 + (ratio - 0.5) * 100
+    else:
+        # Severely under-aided
+        score = ratio * 60
+    
+    return max(0.0, min(100.0, score))
 
 
 def compute_fairness(
@@ -45,34 +103,50 @@ def compute_fairness(
     data_confidence: float,
 ) -> FairnessReport:
     """
-    Compute aid_per_student, education_fairness, fairness_score (0-100), left-out detection.
+    Compute comprehensive fairness metrics for all regions.
+    
+    Uses simple, transparent logic suitable for NGO/educational use.
     """
     pop = pd.to_numeric(df[population_col], errors="coerce").fillna(1)
     aid = pd.to_numeric(df[aid_col], errors="coerce").fillna(0)
     
-    # Per-student aid (avoid division by zero)
-    aid_per_student = aid / pop.replace(0, 1)
+    # Avoid division by zero
+    pop_safe = pop.replace(0, 1)
     
-    # Need-adjusted fairness: aid_per_student / education_need
-    need_safe = education_need.replace(0, 0.001)
-    education_fairness = aid_per_student / need_safe
+    # Aid per student (person)
+    aid_per_student = aid / pop_safe
     
-    # Normalize to 0-100
-    ef_min = education_fairness.min()
-    ef_max = education_fairness.max()
-    if ef_max is not None and ef_min is not None and ef_max > ef_min:
-        fairness_score = ((education_fairness - ef_min) / (ef_max - ef_min)) * 100
-    else:
-        fairness_score = pd.Series([50.0] * len(df))
+    # Calculate total budget and total need
+    total_budget = float(aid.sum())
+    total_need = education_need.sum()
     
     results: list[RegionResult] = []
+    fairness_scores = []
+    
     for i in range(len(df)):
         row = df.iloc[i]
         region_name = str(row.get(region_col, f"Region_{i}"))
-        fs = float(fairness_score.iloc[i])
-        need_val = float(education_need.iloc[i])
         
-        # Left-out: high need, low fairness, low/medium confidence
+        need_val = float(education_need.iloc[i])
+        pop_val = float(pop.iloc[i])
+        aid_val = float(aid.iloc[i])
+        aid_per_stu = float(aid_per_student.iloc[i])
+        
+        # Calculate expected (ideal) aid based on proportional need
+        if total_need > 0:
+            ideal_aid = (need_val / total_need) * total_budget
+        else:
+            ideal_aid = total_budget / len(df)
+        
+        # Compute simple fairness score
+        fs = compute_simple_fairness_score(aid_val, ideal_aid)
+        fairness_scores.append(fs)
+        
+        # Education fairness (raw ratio for analysis)
+        need_safe = max(need_val, 0.001)
+        education_fairness = aid_per_stu / need_safe
+        
+        # Determine if region is "left out" (high need, low fairness, data uncertainty)
         is_left_out = (
             need_val > 0.6 and
             fs < 40 and
@@ -82,32 +156,66 @@ def compute_fairness(
         results.append(RegionResult(
             region_id=str(i),
             region_name=region_name,
-            population=float(pop.iloc[i]),
-            aid=float(aid.iloc[i]),
-            aid_per_student=float(aid_per_student.iloc[i]),
+            population=pop_val,
+            aid=aid_val,
+            aid_per_student=aid_per_stu,
             education_need=need_val,
-            education_fairness=float(education_fairness.iloc[i]),
+            education_fairness=education_fairness,
             fairness_score=fs,
             data_confidence=data_confidence,
             is_left_out=is_left_out,
+            ideal_aid=ideal_aid,
+            aid_gap=ideal_aid - aid_val,
         ))
     
+    # Calculate overall fairness
+    overall = float(np.mean(fairness_scores)) if fairness_scores else 50.0
+    
+    # Identify left-out regions
     left_out = [r for r in results if r.is_left_out]
-    overall = float(np.mean(fairness_score))
-    total_budget = float(aid.sum())
+    left_out_sorted = sorted(left_out, key=lambda r: r.education_need, reverse=True)
     
     return FairnessReport(
         region_results=results,
         total_budget=total_budget,
         overall_fairness=overall,
-        left_out_regions=sorted(left_out, key=lambda r: r.education_need, reverse=True),
+        left_out_regions=left_out_sorted,
     )
 
 
 def get_fairness_band(score: float) -> str:
-    """Return diagnostic band: critical | needs_improvement | fairly_supported."""
+    """
+    Return simple fairness category.
+    
+    Returns:
+        "critical" | "needs_improvement" | "fairly_supported"
+    """
     if score < 40:
         return "critical"
     if score < 70:
         return "needs_improvement"
     return "fairly_supported"
+
+
+def get_fairness_emoji(score: float) -> str:
+    """Get emoji representing fairness level (for child-friendly UI)."""
+    if score >= 70:
+        return "✅"
+    elif score >= 40:
+        return "⚠️"
+    else:
+        return "❌"
+
+
+def get_fairness_simple_text(score: float) -> str:
+    """Get simple text description suitable for children."""
+    if score >= 90:
+        return "Very Fair"
+    elif score >= 70:
+        return "Pretty Fair"
+    elif score >= 50:
+        return "Needs Help"
+    elif score >= 30:
+        return "Not Fair"
+    else:
+        return "Very Unfair"
