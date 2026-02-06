@@ -367,6 +367,57 @@ def render_upload():
                 column_metadata={},  # Will be populated if needed
                 raw_columns=list(merged_df.columns)
             )
+            
+            # ===  AI MODEL PREDICTION ===
+            # Predict ideal funding using AI model
+            st.markdown("---")
+            st.subheader("🤖 AI Aid Prediction")
+            
+            try:
+                from src.ai_funding_model import predict_ideal_funding, get_funding_insights
+                
+                with st.spinner("Running AI model to predict ideal funding..."):
+                    # Apply AI predictions
+                    merged_df = predict_ideal_funding(merged_df)
+                    
+                    # Update parsed dataset with predictions
+                    final_parsed.df = merged_df
+                    
+                    st.success("✓ AI aid prediction completed successfully!")
+                    
+                    # Show AI insights
+                    insights = get_funding_insights(merged_df)
+                    
+                    if insights:
+                        col1, col2, col3 = st.columns(3)
+                        with col1:
+                            gap = insights.get('total_funding_gap', 0)
+                            st.metric("Total Funding Gap", f"₹{gap:,.0f}" if gap > 0 else f"-₹{abs(gap):,.0f}")
+                        with col2:
+                            underfunded = insights.get('underfunded_regions', 0)
+                            st.metric("Underfunded Regions", underfunded)
+                        with col3:
+                            avg_gap = insights.get('average_gap_percentage', 0)
+                            st.metric("Avg Gap %", f"{avg_gap:.1f}%")
+                        
+                        # Show AI predictions preview
+                        with st.expander("📊 View AI Predictions"):
+                            pred_cols = ['Predicted_Ideal_Fund', 'Funding_Gap', 'Gap_Percentage']
+                            available_cols = [c for c in pred_cols if c in merged_df.columns]
+                            if available_cols:
+                                display_df = merged_df[available_cols].head(10)
+                                st.dataframe(display_df, use_container_width=True)
+                    
+            except ValueError as e:
+                st.warning(f"⚠️ AI model skipped: {e}")
+                st.info("The system will continue with rule-based fairness analysis.")
+            except FileNotFoundError as e:
+                st.warning(f"⚠️ AI model file not found: {e}")
+                st.info("Using fallback predictions. Train and save your model to get AI-powered predictions.")
+            except Exception as e:
+                st.warning(f"⚠️ AI model error: {e}")
+                st.info("Continuing with standard fairness analysis.")
+            
             st.session_state["parsed"] = final_parsed
             
         except Exception as e:
