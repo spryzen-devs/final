@@ -1,0 +1,6 @@
+State,Year,Dropout_Rate,Disaster_Severity
+California,2023,5.2,0.1
+Texas,2023,12.3,0.3
+New York,2023,3.8,0.0
+Florida,2023,18.5,0.8
+Illinois,2023,8.1,0.2

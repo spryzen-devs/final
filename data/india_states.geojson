@@ -1,0 +1,991 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Bihar",
+                "state_code": "BR"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            85.0,
+                            25.0
+                        ],
+                        [
+                            87.5,
+                            25.0
+                        ],
+                        [
+                            87.5,
+                            27.5
+                        ],
+                        [
+                            85.0,
+                            27.5
+                        ],
+                        [
+                            85.0,
+                            25.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Odisha",
+                "state_code": "OR"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            84.0,
+                            18.0
+                        ],
+                        [
+                            87.5,
+                            18.0
+                        ],
+                        [
+                            87.5,
+                            22.5
+                        ],
+                        [
+                            84.0,
+                            22.5
+                        ],
+                        [
+                            84.0,
+                            18.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Assam",
+                "state_code": "AS"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            89.5,
+                            24.5
+                        ],
+                        [
+                            96.0,
+                            24.5
+                        ],
+                        [
+                            96.0,
+                            28.0
+                        ],
+                        [
+                            89.5,
+                            28.0
+                        ],
+                        [
+                            89.5,
+                            24.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Uttar Pradesh",
+                "state_code": "UP"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            77.0,
+                            24.0
+                        ],
+                        [
+                            84.5,
+                            24.0
+                        ],
+                        [
+                            84.5,
+                            31.0
+                        ],
+                        [
+                            77.0,
+                            31.0
+                        ],
+                        [
+                            77.0,
+                            24.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "West Bengal",
+                "state_code": "WB"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            85.5,
+                            21.5
+                        ],
+                        [
+                            89.5,
+                            21.5
+                        ],
+                        [
+                            89.5,
+                            27.5
+                        ],
+                        [
+                            85.5,
+                            27.5
+                        ],
+                        [
+                            85.5,
+                            21.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Maharashtra",
+                "state_code": "MH"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            72.5,
+                            15.5
+                        ],
+                        [
+                            80.5,
+                            15.5
+                        ],
+                        [
+                            80.5,
+                            22.0
+                        ],
+                        [
+                            72.5,
+                            22.0
+                        ],
+                        [
+                            72.5,
+                            15.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Kerala",
+                "state_code": "KL"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            74.5,
+                            8.0
+                        ],
+                        [
+                            77.5,
+                            8.0
+                        ],
+                        [
+                            77.5,
+                            12.5
+                        ],
+                        [
+                            74.5,
+                            12.5
+                        ],
+                        [
+                            74.5,
+                            8.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Gujarat",
+                "state_code": "GJ"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            68.0,
+                            20.0
+                        ],
+                        [
+                            74.5,
+                            20.0
+                        ],
+                        [
+                            74.5,
+                            24.5
+                        ],
+                        [
+                            68.0,
+                            24.5
+                        ],
+                        [
+                            68.0,
+                            20.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Andhra Pradesh",
+                "state_code": "AP"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            76.5,
+                            12.5
+                        ],
+                        [
+                            84.5,
+                            12.5
+                        ],
+                        [
+                            84.5,
+                            19.5
+                        ],
+                        [
+                            76.5,
+                            19.5
+                        ],
+                        [
+                            76.5,
+                            12.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Tamil Nadu",
+                "state_code": "TN"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            76.0,
+                            8.0
+                        ],
+                        [
+                            80.5,
+                            8.0
+                        ],
+                        [
+                            80.5,
+                            13.5
+                        ],
+                        [
+                            76.0,
+                            13.5
+                        ],
+                        [
+                            76.0,
+                            8.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Madhya Pradesh",
+                "state_code": "MP"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            74.0,
+                            21.0
+                        ],
+                        [
+                            82.5,
+                            21.0
+                        ],
+                        [
+                            82.5,
+                            26.5
+                        ],
+                        [
+                            74.0,
+                            26.5
+                        ],
+                        [
+                            74.0,
+                            21.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Rajasthan",
+                "state_code": "RJ"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            69.5,
+                            23.0
+                        ],
+                        [
+                            78.0,
+                            23.0
+                        ],
+                        [
+                            78.0,
+                            30.5
+                        ],
+                        [
+                            69.5,
+                            30.5
+                        ],
+                        [
+                            69.5,
+                            23.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Karnataka",
+                "state_code": "KA"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            74.0,
+                            11.5
+                        ],
+                        [
+                            78.5,
+                            11.5
+                        ],
+                        [
+                            78.5,
+                            18.5
+                        ],
+                        [
+                            74.0,
+                            18.5
+                        ],
+                        [
+                            74.0,
+                            11.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Punjab",
+                "state_code": "PB"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            74.0,
+                            29.5
+                        ],
+                        [
+                            76.5,
+                            29.5
+                        ],
+                        [
+                            76.5,
+                            32.5
+                        ],
+                        [
+                            74.0,
+                            32.5
+                        ],
+                        [
+                            74.0,
+                            29.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Haryana",
+                "state_code": "HR"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            74.5,
+                            27.5
+                        ],
+                        [
+                            77.5,
+                            27.5
+                        ],
+                        [
+                            77.5,
+                            30.5
+                        ],
+                        [
+                            74.5,
+                            30.5
+                        ],
+                        [
+                            74.5,
+                            27.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Jharkhand",
+                "state_code": "JH"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            83.5,
+                            22.0
+                        ],
+                        [
+                            87.5,
+                            22.0
+                        ],
+                        [
+                            87.5,
+                            25.0
+                        ],
+                        [
+                            83.5,
+                            25.0
+                        ],
+                        [
+                            83.5,
+                            22.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Chhattisgarh",
+                "state_code": "CT"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            80.0,
+                            17.5
+                        ],
+                        [
+                            84.0,
+                            17.5
+                        ],
+                        [
+                            84.0,
+                            24.0
+                        ],
+                        [
+                            80.0,
+                            24.0
+                        ],
+                        [
+                            80.0,
+                            17.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Uttarakhand",
+                "state_code": "UT"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            77.5,
+                            28.5
+                        ],
+                        [
+                            81.0,
+                            28.5
+                        ],
+                        [
+                            81.0,
+                            31.5
+                        ],
+                        [
+                            77.5,
+                            31.5
+                        ],
+                        [
+                            77.5,
+                            28.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Himachal Pradesh",
+                "state_code": "HP"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            75.5,
+                            30.5
+                        ],
+                        [
+                            79.0,
+                            30.5
+                        ],
+                        [
+                            79.0,
+                            33.5
+                        ],
+                        [
+                            75.5,
+                            33.5
+                        ],
+                        [
+                            75.5,
+                            30.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Jammu and Kashmir",
+                "state_code": "JK"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            73.5,
+                            32.0
+                        ],
+                        [
+                            76.5,
+                            32.0
+                        ],
+                        [
+                            76.5,
+                            35.0
+                        ],
+                        [
+                            73.5,
+                            35.0
+                        ],
+                        [
+                            73.5,
+                            32.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Goa",
+                "state_code": "GA"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            73.6,
+                            14.8
+                        ],
+                        [
+                            74.4,
+                            14.8
+                        ],
+                        [
+                            74.4,
+                            15.8
+                        ],
+                        [
+                            73.6,
+                            15.8
+                        ],
+                        [
+                            73.6,
+                            14.8
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Telangana",
+                "state_code": "TG"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            77.0,
+                            15.8
+                        ],
+                        [
+                            81.0,
+                            15.8
+                        ],
+                        [
+                            81.0,
+                            19.5
+                        ],
+                        [
+                            77.0,
+                            19.5
+                        ],
+                        [
+                            77.0,
+                            15.8
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Tripura",
+                "state_code": "TR"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            91.0,
+                            22.9
+                        ],
+                        [
+                            92.5,
+                            22.9
+                        ],
+                        [
+                            92.5,
+                            24.5
+                        ],
+                        [
+                            91.0,
+                            24.5
+                        ],
+                        [
+                            91.0,
+                            22.9
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Meghalaya",
+                "state_code": "ML"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            89.5,
+                            25.0
+                        ],
+                        [
+                            92.5,
+                            25.0
+                        ],
+                        [
+                            92.5,
+                            26.5
+                        ],
+                        [
+                            89.5,
+                            26.5
+                        ],
+                        [
+                            89.5,
+                            25.0
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Manipur",
+                "state_code": "MN"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            93.5,
+                            23.8
+                        ],
+                        [
+                            94.8,
+                            23.8
+                        ],
+                        [
+                            94.8,
+                            25.7
+                        ],
+                        [
+                            93.5,
+                            25.7
+                        ],
+                        [
+                            93.5,
+                            23.8
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Mizoram",
+                "state_code": "MZ"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            92.2,
+                            21.9
+                        ],
+                        [
+                            93.5,
+                            21.9
+                        ],
+                        [
+                            93.5,
+                            24.5
+                        ],
+                        [
+                            92.2,
+                            24.5
+                        ],
+                        [
+                            92.2,
+                            21.9
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Nagaland",
+                "state_code": "NL"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            93.3,
+                            25.2
+                        ],
+                        [
+                            95.2,
+                            25.2
+                        ],
+                        [
+                            95.2,
+                            27.0
+                        ],
+                        [
+                            93.3,
+                            27.0
+                        ],
+                        [
+                            93.3,
+                            25.2
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Arunachal Pradesh",
+                "state_code": "AR"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            91.5,
+                            26.5
+                        ],
+                        [
+                            97.5,
+                            26.5
+                        ],
+                        [
+                            97.5,
+                            29.5
+                        ],
+                        [
+                            91.5,
+                            29.5
+                        ],
+                        [
+                            91.5,
+                            26.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "ST_NM": "Sikkim",
+                "state_code": "SK"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            88.0,
+                            27.0
+                        ],
+                        [
+                            88.9,
+                            27.0
+                        ],
+                        [
+                            88.9,
+                            28.2
+                        ],
+                        [
+                            88.0,
+                            28.2
+                        ],
+                        [
+                            88.0,
+                            27.0
+                        ]
+                    ]
+                ]
+            }
+        }
+    ]
+}
