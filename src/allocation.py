@@ -89,43 +89,73 @@ def conservative_reallocation(
             add = to_reduce * share
             new_aid[r.region_id] = r.aid + add
     
-    # Rebuild RegionResults with new aid
+    # Rebuild RegionResults with new aid and recalculate fairness scores
     before_fairness = report.overall_fairness
     new_results = []
+    new_education_fairness_list = []
     for r in results:
         na = new_aid.get(r.region_id, r.aid)
         new_aid_per_student = na / r.population if r.population > 0 else 0
         need_safe = r.education_need or 0.001
         ef = new_aid_per_student / need_safe
-        # Re-score (simplified - full rescore would need full pipeline)
-        new_results.append(RegionResult(
+        new_education_fairness_list.append(ef)
+        new_results.append((r, ef))
+    
+    # Re-normalize education_fairness to 0-100 scale for "after" fairness score
+    ef_arr = np.array(new_education_fairness_list)
+    ef_min, ef_max = ef_arr.min(), ef_arr.max()
+    if ef_max > ef_min:
+        new_fairness_scores = ((ef_arr - ef_min) / (ef_max - ef_min)) * 100
+    else:
+        new_fairness_scores = np.full(len(ef_arr), 50.0)
+    
+    # Build final RegionResults with proper new fairness scores
+    final_new_results = []
+    for (r, ef), new_fs in zip(new_results, new_fairness_scores):
+        na = new_aid.get(r.region_id, r.aid)
+        new_aid_per_student = na / r.population if r.population > 0 else 0
+        final_new_results.append(RegionResult(
             region_id=r.region_id,
             region_name=r.region_name,
             population=r.population,
             aid=na,
             aid_per_student=new_aid_per_student,
             education_need=r.education_need,
-            education_fairness=ef,
-            fairness_score=r.fairness_score,  # Keep for now; full rescore in UI
+            education_fairness=float(ef),
+            fairness_score=float(new_fs),
             data_confidence=r.data_confidence,
-            is_left_out=r.is_left_out,
+            is_left_out=r.education_need > 0.5 and float(new_fs) < 40,
             ideal_aid=r.ideal_aid,
             aid_gap=r.ideal_aid - na if r.ideal_aid else None,
         ))
     
-    new_overall = float(np.mean([r.fairness_score for r in new_results]))
-    pct_improvement = ((new_overall - before_fairness) / before_fairness * 100) if before_fairness else 0
-    
+    new_overall = float(np.mean(new_fairness_scores))
+    # Use RAW aid/need ratio for worst deficit region - shows real improvement (not min-max normalized)
+    worst_deficit_before = min(r.education_fairness for r in deficit_regions)
+    deficit_ids = {r.region_id for r in deficit_regions}
+    worst_deficit_after = min(r.education_fairness for r in final_new_results if r.region_id in deficit_ids)
+    raw_improvement = worst_deficit_after - worst_deficit_before
+    raw_pct = (raw_improvement / worst_deficit_before * 100) if worst_deficit_before > 0 else 0
+
     return FairnessReport(
-        region_results=new_results,
+        region_results=final_new_results,
         total_budget=report.total_budget,
         overall_fairness=new_overall,
-        left_out_regions=[r for r in new_results if r.is_left_out],
-        before_after={"before": before_fairness, "after": new_overall, "pct_improvement": pct_improvement},
+        left_out_regions=[r for r in final_new_results if r.is_left_out],
+        before_after={
+            "before": before_fairness,
+            "after": new_overall,
+            "worst_aid_per_need_before": worst_deficit_before,
+            "worst_aid_per_need_after": worst_deficit_after,
+            "raw_improvement": raw_improvement,
+            "raw_pct_improvement": round(raw_pct, 1),
+        },
     ), {
-        "reallocated_amount": to_reduce,
-        "before_fairness": before_fairness,
-        "after_fairness": new_overall,
-        "pct_improvement": round(pct_improvement, 2),
-        "message": f"Reallocated {to_reduce:.0f} units. Fairness improved by {pct_improvement:.1f}%.",
+        "reallocated_amount": round(to_reduce, 2),
+        "surplus_regions": len(surplus_regions),
+        "deficit_regions": len(deficit_regions),
+        "worst_aid_per_need_before": round(worst_deficit_before, 2),
+        "worst_aid_per_need_after": round(worst_deficit_after, 2),
+        "raw_improvement": round(raw_improvement, 2),
+        "raw_pct_improvement": round(raw_pct, 1),
     }

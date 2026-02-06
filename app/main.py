@@ -198,25 +198,75 @@ def render_reallocation():
     report = run_analysis()
     if not report:
         return
-    
+
     st.title("Reallocation Suggestions")
-    st.markdown("Conservative reallocation: ≤10% surplus, no region loses >5%. Human approval required.")
-    
+    st.markdown("Move aid from overserved regions to underserved ones. Limits: up to 25% of surplus reallocated; no region loses more than 10%.")
+
     if st.button("Compute Reallocation"):
         new_report, summary = conservative_reallocation(report)
         st.session_state["realloc_report"] = new_report
         st.session_state["realloc_summary"] = summary
-    
+
     if "realloc_summary" in st.session_state:
         s = st.session_state["realloc_summary"]
-        st.success(s.get("message", "Done."))
-        st.json(s)
         nr = st.session_state.get("realloc_report")
-        if nr and nr.before_after:
-            ba = nr.before_after
-            st.metric("Before Fairness", f"{ba['before']:.1f}")
-            st.metric("After Fairness", f"{ba['after']:.1f}")
-            st.metric("Improvement", f"+{ba.get('pct_improvement', 0):.1f}%")
+        orig_report = st.session_state.get("report")
+
+        if nr and orig_report:
+            before_aid = {r.region_id: r.aid for r in orig_report.region_results}
+            surplus_ids = {r.region_id for r in orig_report.region_results if r.aid_gap and r.aid_gap < 0}
+            deficit_ids = {r.region_id for r in orig_report.region_results if r.aid_gap and r.aid_gap > 0}
+
+            # --- Summary ---
+            amount = s.get("reallocated_amount", 0)
+            raw_before = s.get("worst_aid_per_need_before", 0)
+            raw_after = s.get("worst_aid_per_need_after", 0)
+            pct = s.get("raw_pct_improvement", 0)
+
+            st.success(
+                f"**Reallocated {amount:,.0f}** from {s.get('surplus_regions', 0)} overserved regions "
+                f"to {s.get('deficit_regions', 0)} underserved regions."
+            )
+            st.markdown(
+                f"The most underserved region's aid-per-need ratio improved from **{raw_before:.2f}** to **{raw_after:.2f}** "
+                f"({'+' if pct >= 0 else ''}{pct:.1f}% improvement)."
+            )
+
+            # --- Metrics ---
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                st.metric("Amount moved", f"{amount:,.0f}")
+            with c2:
+                st.metric("Donors (gave aid)", s.get("surplus_regions", 0))
+            with c3:
+                st.metric("Recipients (received aid)", s.get("deficit_regions", 0))
+
+            # --- Tables (separate donors vs recipients) ---
+            st.subheader("Regions that gave aid (donors)")
+            donor_rows = [
+                {
+                    "Region": r.region_name,
+                    "Before": f"{before_aid.get(r.region_id, r.aid):,.0f}",
+                    "After": f"{r.aid:,.0f}",
+                    "Change": f"{r.aid - before_aid.get(r.region_id, r.aid):,.0f}",
+                }
+                for r in nr.region_results if r.region_id in surplus_ids
+            ]
+            if donor_rows:
+                st.dataframe(pd.DataFrame(donor_rows), use_container_width=True, hide_index=True)
+
+            st.subheader("Regions that received aid (recipients)")
+            recipient_rows = [
+                {
+                    "Region": r.region_name,
+                    "Before": f"{before_aid.get(r.region_id, r.aid):,.0f}",
+                    "After": f"{r.aid:,.0f}",
+                    "Change": f"+{r.aid - before_aid.get(r.region_id, r.aid):,.0f}",
+                }
+                for r in nr.region_results if r.region_id in deficit_ids
+            ]
+            if recipient_rows:
+                st.dataframe(pd.DataFrame(recipient_rows), use_container_width=True, hide_index=True)
 
 
 def render_disaster_toggle():

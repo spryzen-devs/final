@@ -72,12 +72,9 @@ def compute_fairness(
         fs = float(fairness_score.iloc[i])
         need_val = float(education_need.iloc[i])
         
-        # Left-out: high need, low fairness, low/medium confidence
-        is_left_out = (
-            need_val > 0.6 and
-            fs < 40 and
-            data_confidence < 0.85
-        )
+        # Left-out: high need AND low fairness (underserved regions)
+        # Removed data_confidence gate - it blocked detection when dataset had low missingness
+        is_left_out = need_val > 0.5 and fs < 40
         
         results.append(RegionResult(
             region_id=str(i),

@@ -51,9 +51,9 @@ NEED_WEIGHTS = {
     "literacy_deficit": 0.2,
 }
 
-# Reallocation constraints
-MAX_REALLOCATION_SURPLUS_PCT = 0.10   # Reallocate ≤ 10% of surplus
-MAX_REGION_LOSS_PCT = 0.05            # No region loses more than 5%
+# Reallocation constraints (balanced: meaningful impact, still conservative)
+MAX_REALLOCATION_SURPLUS_PCT = 0.25   # Reallocate up to 25% of surplus
+MAX_REGION_LOSS_PCT = 0.10            # No region loses more than 10%
 
 # Fairness score bands (diagnostic only)
 FAIRNESS_BANDS = {
