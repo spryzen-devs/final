@@ -28,6 +28,19 @@ class ParsedDataset:
 
 
 @dataclass
+class MergeResult:
+    """Result of merging multiple CSV files."""
+    merged_df: pd.DataFrame
+    join_keys: list[str]
+    source_file_count: int
+    original_row_counts: list[int]
+    merged_row_count: int
+    warnings: list[str] = field(default_factory=list)
+    quality_score: float = 100.0
+
+
+
+@dataclass
 class SemanticMapping:
     """Maps column name to conceptual role with confidence."""
     column: str
