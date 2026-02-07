@@ -116,9 +116,10 @@ def compute_fairness(
     # Aid per student (person)
     aid_per_student = aid / pop_safe
     
-    # Calculate total budget and total need
+    # Calculate total budget and total weighted need
     total_budget = float(aid.sum())
-    total_need = education_need.sum()
+    weighted_need = education_need * pop
+    total_weighted_need = weighted_need.sum()
     
     results: list[RegionResult] = []
     fairness_scores = []
@@ -127,8 +128,23 @@ def compute_fairness(
         row = df.iloc[i]
         region_name = str(row.get(region_col, f"Region_{i}"))
         
+        pop_val = float(pop.iloc[i])
+        aid_val = float(aid.iloc[i])
+        need_val = float(education_need.iloc[i])
+        aid_per_stu = float(aid_per_student.iloc[i])
+        
+        # Calculate ideal aid based on proportional (need * population)
+        if total_weighted_need > 0:
+            ideal_aid = total_budget * (weighted_need.iloc[i] / total_weighted_need)
+        else:
+            ideal_aid = total_budget / len(df) if len(df) > 0 else 0
+            
+        # Calculate fairness score (0-100)
+        fs = compute_simple_fairness_score(aid_val, ideal_aid)
+        education_fairness = fs / 100.0  # Store as 0-1
+        fairness_scores.append(fs)
+        
         # Determine if region is "left out" (high need AND low fairness)
-        # Removed data_confidence gate - it blocked detection when dataset had low missingness
         is_left_out = need_val > 0.5 and fs < 40
         
         results.append(RegionResult(

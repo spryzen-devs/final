@@ -789,117 +789,6 @@ def render_reallocation():
         st.warning("Run analysis first (confirm column mapping).")
         return
     
-    st.title("🔄 Make Aid Distribution Fairer")
-    st.markdown("### How can we share aid better?")
-    
-    # Child-friendly explanation
-    st.info("""
-    **💡 What is "Reallocation"?**
-    
-    Reallocation means taking a little bit of extra money from regions that have plenty, 
-    and giving it to regions that really need it. This makes the whole system fairer for everyone!
-    """)
-    
-    # Rules of reallocation
-    with st.expander("🛡️ Reallocation Rules (Keeping it Safe)"):
-        st.markdown("""
-        To make sure no region is hurt, we follow these rules:
-        1. **Low Impact**: We only take from regions that have **extra** money.
-        2. **Safety Net**: No region loses more than **10%** of what they have.
-        3. **Fair Share**: We prioritize giving to regions with the **highest need**.
-        """)
-    
-    st.markdown("---")
-    
-    if st.button("🚀 Calculate Fairer Distribution", type="primary", use_container_width=True):
-        new_report, summary = conservative_reallocation(report)
-        st.session_state["realloc_report"] = new_report
-        st.session_state["realloc_summary"] = summary
-    
-    if "realloc_summary" in st.session_state:
-        summary = st.session_state["realloc_summary"]
-        new_report = st.session_state["realloc_report"]
-        
-        # Combined Metrics
-        st.subheader("📊 Reallocation Results")
-        
-        # Improvement metric
-        improvement = summary['improvement']
-        st.balloons() if improvement > 10 else None
-        
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            st.metric("Fairness Improved By", f"+{improvement:.1f} pts")
-        with c2:
-            st.metric("Money Reallocated", f"₹{summary['reallocated_amount']:,.0f}")
-        with c3:
-            st.metric("Regions Helped", summary['num_recipients'])
-            
-        st.success(f"🌟 **Great Work!** {summary['message']}")
-        
-        st.markdown("---")
-
-        s = st.session_state["realloc_summary"]
-        nr = st.session_state.get("realloc_report")
-        orig_report = st.session_state.get("report")
-
-        if nr and orig_report:
-            before_aid = {r.region_id: r.aid for r in orig_report.region_results}
-            surplus_ids = {r.region_id for r in orig_report.region_results if r.aid_gap and r.aid_gap < 0}
-            deficit_ids = {r.region_id for r in orig_report.region_results if r.aid_gap and r.aid_gap > 0}
-
-            # --- Summary ---
-            amount = s.get("reallocated_amount", 0)
-            raw_before = s.get("worst_aid_per_need_before", 0)
-            raw_after = s.get("worst_aid_per_need_after", 0)
-            pct = s.get("raw_pct_improvement", 0)
-
-            st.success(
-                f"**Reallocated {amount:,.0f}** from {s.get('surplus_regions', 0)} overserved regions "
-                f"to {s.get('deficit_regions', 0)} underserved regions."
-            )
-            st.markdown(
-                f"The most underserved region's aid-per-need ratio improved from **{raw_before:.2f}** to **{raw_after:.2f}** "
-                f"({'+' if pct >= 0 else ''}{pct:.1f}% improvement)."
-            )
-
-            # --- Metrics ---
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                st.metric("Amount moved", f"{amount:,.0f}")
-            with c2:
-                st.metric("Donors (gave aid)", s.get("surplus_regions", 0))
-            with c3:
-                st.metric("Recipients (received aid)", s.get("deficit_regions", 0))
-
-            # --- Tables (separate donors vs recipients) ---
-            st.subheader("Regions that gave aid (donors)")
-            donor_rows = [
-                {
-                    "Region": r.region_name,
-                    "Before": f"{before_aid.get(r.region_id, r.aid):,.0f}",
-                    "After": f"{r.aid:,.0f}",
-                    "Change": f"{r.aid - before_aid.get(r.region_id, r.aid):,.0f}",
-                }
-                for r in nr.region_results if r.region_id in surplus_ids
-            ]
-            if donor_rows:
-                st.dataframe(pd.DataFrame(donor_rows), use_container_width=True, hide_index=True)
-
-            st.subheader("Regions that received aid (recipients)")
-            recipient_rows = [
-                {
-                    "Region": r.region_name,
-                    "Before": f"{before_aid.get(r.region_id, r.aid):,.0f}",
-                    "After": f"{r.aid:,.0f}",
-                    "Change": f"+{r.aid - before_aid.get(r.region_id, r.aid):,.0f}",
-                }
-                for r in nr.region_results if r.region_id in deficit_ids
-            ]
-            if recipient_rows:
-                st.dataframe(pd.DataFrame(recipient_rows), use_container_width=True, hide_index=True)
-=======
-    
     st.title("🔄 Aid Reallocation Helper")
     st.markdown("### Make aid distribution fairer by balancing support")
     
@@ -915,13 +804,22 @@ def render_reallocation():
     **Don't worry:** We only move a small amount, and no region loses too much help.
     """)
     
+    # Rules of reallocation
+    with st.expander("🛡️ Reallocation Rules (Keeping it Safe)"):
+        st.markdown("""
+        To make sure no region is hurt, we follow these rules:
+        1. **Low Impact**: We only take from regions that have **extra** money.
+        2. **Safety Net**: No region loses more than **10%** of what they have.
+        3. **Fair Share**: We prioritize giving to regions with the **highest need**.
+        """)
+    
     st.markdown("---")
     
     # Compute reallocation button
     st.markdown("### 🧮 Step 1: Calculate Fair Distribution")
     st.markdown("Click the button below to see how aid can be redistributed more fairly:")
     
-    if st.button("🔍 Calculate Reallocation", type="primary", use_container_width=True):
+    if st.button("🚀 Calculate Fairer Distribution", type="primary", use_container_width=True):
         with st.spinner("Calculating fair distribution..."):
             new_report, summary = conservative_reallocation(report)
             st.session_state["realloc_report"] = new_report
@@ -989,6 +887,10 @@ def render_reallocation():
                 st.markdown("*These states have more aid than they need, so they can share:*")
                 
                 donor_df = pd.DataFrame(s['donors'])
+                # Standardize column names if they vary
+                expected_cols = ['region', 'before', 'after', 'gave']
+                if all(c in donor_df.columns for c in expected_cols):
+                    donor_df = donor_df[expected_cols]
                 donor_df.columns = ['Region', 'Before (₹)', 'After (₹)', 'Gave Away (₹)']
                 st.dataframe(donor_df, use_container_width=True, hide_index=True)
                 
@@ -1002,6 +904,10 @@ def render_reallocation():
                 st.markdown("*These states need more support, so they receive:*")
                 
                 recipient_df = pd.DataFrame(s['recipients'])
+                # Standardize column names if they vary
+                expected_cols = ['region', 'before', 'after', 'received']
+                if all(c in recipient_df.columns for c in expected_cols):
+                    recipient_df = recipient_df[expected_cols]
                 recipient_df.columns = ['Region', 'Before (₹)', 'After (₹)', 'Received (₹)']
                 st.dataframe(recipient_df, use_container_width=True, hide_index=True)
                 
@@ -1064,8 +970,6 @@ def render_reallocation():
     else:
         st.markdown("---")
         st.markdown("*Click the button above to calculate how aid can be redistributed more fairly.*")
-
->>>>>>> origin/feature/india-disaster-map
 
 
 def render_disaster_toggle():
