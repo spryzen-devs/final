@@ -1,0 +1,9 @@
+[theme]
+primaryColor = "#4CAF50"  # Soft green (hope, growth, NGO-friendly)
+backgroundColor = "#FAFAFA"  # Warm white background
+secondaryBackgroundColor = "#E8F5E9"  # Very light green
+textColor = "#2E7D32"  # Dark green (readable, professional)
+font = "sans serif"
+
+[server]
+headless = true

@@ -1,47 +1,81 @@
-# Education Fair Aid
+# 🌍 Disaster & Education Fair Aid Platform
 
-Schema-agnostic fairness engine for education aid distribution. Works with any CSV—no fixed column names required.
+**Production-ready full-stack platform for disaster management and fair aid distribution in India**
 
-## Features
+A complete system merging the "Education Fair Aid" fairness engine with modern disaster awareness dashboards, AI-powered funding predictions, and a React + FastAPI architecture.
 
+---
+
+## 🏗️ Architecture
+
+```
+edu-fair-aid/
+│
+├── frontend/          # React (Vite) - User Interface
+│   ├── Landing Page   # Public dashboards & precautions
+│   ├── Auth Page      # Login/Register
+│   ├── Dashboard      # Post-login analytics
+│   └── Donation Page  # NGO & direct donations
+│
+└── backend/           # Python - API & Logic
+    ├── FastAPI        # REST API (Production)
+    ├── Streamlit      # Testing Interface (Legacy/Internal)
+    ├── AI Model       # Funding predictions
+    ├── CSV Merger     # Multi-file processing
+    └── Fairness Engine # Aid distribution analysis
+```
+
+---
+
+## 🎯 Features
+
+### 🌟 Education Fair Aid (Core Logic)
 - **Universal CSV Reader** – Any CSV, any columns, handles missing values
 - **Semantic Mapping** – Infers column meaning (region, aid, population, poverty, etc.)
-- **Derived Indicators** – Fills missing columns (e.g. dropout ≈ 1 − literacy)
-- **Education Need Score** – Transparent formula: 0.4×poverty + 0.4×dropout + 0.2×literacy_deficit
-- **Fairness Measurement** – Need-adjusted aid per student, 0–100 score
-- **Left-Out Detection** – Identifies neglected regions
-- **Conservative Reallocation** – ≤10% surplus, ≤5% loss per region
+- **Fairness Measurement** – 0–100 score based on need-adjusted aid per student
+- **Conservative Reallocation** – Safely improves distribution fairness
 - **Disaster Mode** – Reprioritizes crisis-affected areas
 
-## Setup
+### 🗺️ Disaster Awareness (New Frontend)
+- **Interactive Dashboards** – State-wise impact analysis and frequency charts
+- **Safety Precautions** – Child-friendly safety guides for major disasters
+- **AI Funding Predictor** – AI-powered ideal aid allocation based on historical patterns
+- **NGO Integration** – Verified NGO directory and donation workflows
 
+---
+
+## ⚡ Quick Start
+
+### 1. Backend (Python 3.10+)
 ```bash
+cd backend
 pip install -r requirements.txt
+python run_api.py  # Runs FastAPI (Port 8000)
+# or
+python run_streamlit.py  # Runs Streamlit Dashboard (Port 8501)
 ```
 
-## Run
-
+### 2. Frontend (Node.js 16+)
 ```bash
-streamlit run app/main.py
+cd frontend
+npm install
+npm run dev
 ```
+→ App runs on `http://localhost:5173`
 
-Or from the project root:
+---
 
-```bash
-python -m streamlit run app/main.py
-```
+## 🔌 API Endpoints
 
-## Sample Data
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/api/predict` | POST | AI funding predictions |
+| `/api/fairness` | POST | Fairness analysis |
+| `/api/reallocate` | POST | Aid reallocation |
 
-Use `sample_data.csv` to test the pipeline:
+Full documentation: `http://localhost:8000/docs`
 
-```
-district_name,total_funds_2023,student_count,income_index,literacy_pct
-North District,450000,12000,0.72,78
-...
-```
+---
 
-## Tech Stack
-
-- Python 3.10+
-- Streamlit, Pandas, NumPy, Scikit-learn
+## 📄 License
+Educational demonstration purposes.
